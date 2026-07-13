@@ -97,7 +97,12 @@ extract実行時にそのようなスライドを検出したら、警告とし�
 
 - LibreOffice headless を使って指定スライドのみPNG化する
   （`soffice --headless --convert-to png`。未インストールなら
-  `brew install --cask libreoffice` を案内する）
+  `sudo apt install -y libreoffice` を案内する）
+- 日本語フォント対応: WSL2のLibreOfficeにはMeiryo UIが無く、
+  そのままでは文字化け・豆腐になる。以下のいずれかを実施すること:
+  - `sudo apt install -y fonts-noto-cjk` を入れ、プレビューは近似フォントと割り切る
+  - 忠実なプレビューが必要なら、Windows側フォントをWSLから参照する設定を追加する
+    （/etc/fonts/local.conf に /mnt/c/Windows/Fonts を追加し `fc-cache -fv`）
 - 出力先は preview/、横幅は1000px程度に抑える（トークン節約のため低解像度でよい）
 - 引数でスライド番号を指定できるようにする（全スライド出力はオプション扱い）
 
@@ -127,9 +132,14 @@ extract実行時にそのようなスライドを検出したら、警告とし�
 6. 問題なければ全スライドへ展開
 7. 完成した1枚のJSONを reference/good_example.json として保存
 
-## 補足
+## 補足（実行環境: Windows 11 + WSL2）
 
-- 依存パッケージ: python-pptx（`pip install python-pptx`）
+- リポジトリはWSL2側のファイルシステム（~/ 配下）に置くこと。
+  /mnt/c/ 配下（Windows側）で作業するとファイルI/Oが極端に遅くなる。
+  input/へのpptx投入はエクスプローラーのアドレスバーに `\\wsl$` と入力して
+  WSL側フォルダへコピーするか、`cp /mnt/c/Users/<name>/Downloads/xxx.pptx input/` で行う
+- 依存パッケージ: python-pptx。uvで管理する
+  （`uv init` → `uv add python-pptx`、実行は `uv run scripts/extract.py`）
 - 会話でpptxを直接生成・再生成しない。生成は必ずスクリプト経由で行う
   （トークン節約と再現性のため）
 - 新しいデッキが来たときの定常運用は「input/に置く → 抽出 → 違反リスト確認
